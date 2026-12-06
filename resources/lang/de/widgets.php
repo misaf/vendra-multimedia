@@ -3,5 +3,5 @@
 declare(strict_types=1);
 
 return [
-    'latest_multimedia_table' => 'Neueste Multimedia',
+    'recent_multimedia_table' => 'Zuletzt hinzugefügte Medien',
 ];

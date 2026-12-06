@@ -16,12 +16,9 @@ use Misaf\VendraMultimedia\Models\Multimedia;
 
 final class LatestMultimediaTableWidget extends BaseWidget
 {
-    protected static ?int $sort = 9;
+    protected static ?int $sort = 6;
 
-    protected int|string|array $columnSpan = [
-        'sm' => 1,
-        'lg' => 2,
-    ];
+    protected int|string|array $columnSpan = 'full';
 
     protected function getColumns(): int
     {
@@ -41,32 +38,33 @@ final class LatestMultimediaTableWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading(__('vendra-multimedia::widgets.latest_multimedia_table'))
-            ->query(fn(): Builder => Multimedia::query())
+            ->heading(__('vendra-multimedia::widgets.recent_multimedia_table'))
+            ->query(fn (): Builder => Multimedia::query())
             ->columns([
                 BadgeableColumn::make('model_type')
                     ->alignStart()
                     ->label(__('vendra-multimedia::tables.model_type'))
                     ->suffixBadges([
                         Badge::make('count')
-                            ->label(fn(Multimedia $record): string => Number::format((int) $record->model_id) ?: '0')
+                            ->label(fn (Multimedia $record): string => Number::format((int) $record->model_id) ?: '0')
                             ->size(Size::Small),
-                    ]),
+                    ])
+                    ->suffix(''),
 
                 BadgeableColumn::make('collection_name')
                     ->alignStart()
                     ->label(__('vendra-multimedia::tables.collection_name'))
                     ->suffixBadges([
                         Badge::make('count')
-                            ->label(fn(Multimedia $record): string => Number::fileSize($record->size))
+                            ->label(fn (Multimedia $record): string => Number::fileSize($record->size))
                             ->size(Size::Small),
-                    ]),
+                    ])
+                    ->suffix(''),
             ])
             ->recordActions([
                 ViewAction::make(),
             ])
             ->defaultSort(column: 'id', direction: 'desc')
-            ->paginationPageOptions([5])
-            ->poll('10s');
+            ->paginationPageOptions([5]);
     }
 }

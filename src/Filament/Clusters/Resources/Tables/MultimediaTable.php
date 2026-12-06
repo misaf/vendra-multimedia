@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Misaf\VendraMultimedia\Filament\Resources\Tables;
+namespace Misaf\VendraMultimedia\Filament\Clusters\Resources\Tables;
 
 use Awcodes\BadgeableColumn\Components\Badge;
 use Awcodes\BadgeableColumn\Components\BadgeableColumn;
@@ -22,6 +22,10 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Table;
 use Illuminate\Support\Number;
 use Misaf\VendraMultimedia\Models\Multimedia;
+use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\UpdatedAtColumn;
+use Misaf\VendraSupport\Filament\Tables\Filters\QueryBuilder\Constraints\NameConstraint;
 
 final class MultimediaTable
 {
@@ -31,27 +35,27 @@ final class MultimediaTable
          * @var array<int, Column|ColumnGroup|LayoutComponent> $columns
          */
         $columns = [
-            TextColumn::make('row')
-                ->label('#')
-                ->rowIndex(),
+            RowIndexColumn::make(),
 
             BadgeableColumn::make('model_type')
                 ->alignStart()
                 ->label(__('vendra-multimedia::tables.model_type'))
                 ->suffixBadges([
                     Badge::make('count')
-                        ->label(fn(Multimedia $record): string => Number::format((int) $record->model_id) ?: '0')
+                        ->label(fn (Multimedia $record): string => Number::format((int) $record->model_id) ?: '0')
                         ->size(Size::Small),
-                ]),
+                ])
+                ->suffix(''),
 
             TextColumn::make('uuid')
                 ->alignStart()
                 ->badge()
-                ->label(__('vendra-multimedia::tables.uuid')),
+                ->label(__('vendra-multimedia::tables.uuid'))
+                ->icon(Heroicon::FingerPrint),
 
             BadgeableColumn::make('collection_name')
                 ->alignCenter()
-                ->description(fn(Multimedia $record): string => $record->name)
+                ->description(fn (Multimedia $record): string => $record->name)
                 ->icon(Heroicon::QueueList)
                 ->label(__('vendra-multimedia::tables.collection_name'))
                 ->searchable()
@@ -71,40 +75,22 @@ final class MultimediaTable
 
             TextColumn::make('size')
                 ->alignEnd()
-                ->formatStateUsing(fn(int $state): string => Number::fileSize($state))
+                ->formatStateUsing(fn (int $state): string => Number::fileSize($state))
                 ->label(__('vendra-multimedia::tables.size'))
                 ->sortable()
                 ->toggleable(),
 
-            TextColumn::make('created_at')
-                ->alignCenter()
-                ->badge()
-                ->extraCellAttributes(['dir' => 'ltr'])
-                ->label(__('vendra-multimedia::tables.created_at'))
-                ->sinceTooltip()
-                ->toggleable(isToggledHiddenByDefault: true)
-                ->unless(
-                    app()->isLocale('fa'),
-                    fn(TextColumn $column) => $column->jalaliDateTime('Y-m-d H:i', latinNumbers: true),
-                    fn(TextColumn $column) => $column->dateTime('Y-m-d H:i')
-                ),
+            CreatedAtColumn::make(),
 
-            TextColumn::make('updated_at')
-                ->alignCenter()
-                ->badge()
-                ->extraCellAttributes(['dir' => 'ltr'])
-                ->label(__('vendra-multimedia::tables.updated_at'))
-                ->sinceTooltip()
-                ->toggleable(isToggledHiddenByDefault: true)
-                ->unless(
-                    app()->isLocale('fa'),
-                    fn(TextColumn $column) => $column->jalaliDateTime('Y-m-d H:i', latinNumbers: true),
-                    fn(TextColumn $column) => $column->dateTime('Y-m-d H:i')
-                ),
+            UpdatedAtColumn::make(),
         ];
 
         return $table
             ->columns($columns)
+            ->description(__('vendra-multimedia::tables.description.media_items'))
+            ->emptyStateHeading(__('vendra-multimedia::tables.empty_state.heading.media_items'))
+            ->emptyStateDescription(__('vendra-multimedia::tables.empty_state.description.media_items'))
+            ->emptyStateIcon(Heroicon::OutlinedPhoto)
             ->filters(
                 [
                     QueryBuilder::make()
@@ -121,8 +107,7 @@ final class MultimediaTable
                             TextConstraint::make('collection_name')
                                 ->label(__('vendra-multimedia::attributes.collection_name')),
 
-                            TextConstraint::make('name')
-                                ->label(__('vendra-multimedia::attributes.name')),
+                            NameConstraint::make(),
 
                             TextConstraint::make('file_name')
                                 ->label(__('vendra-multimedia::attributes.file_name')),
@@ -135,6 +120,9 @@ final class MultimediaTable
 
                             NumberConstraint::make('size')
                                 ->label(__('vendra-multimedia::attributes.size')),
+
+                            NumberConstraint::make('order_column')
+                                ->label(__('vendra-multimedia::attributes.order_column')),
 
                             DateConstraint::make('created_at')
                                 ->label(__('vendra-multimedia::attributes.created_at')),
